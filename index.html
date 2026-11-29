@@ -4891,7 +4891,63 @@
         })();
     </script>
 
- 
+     <!-- ===================================================================== -->
+    <!-- BAUSTEIN 64: HANDY-DATEIAUSWAHL FÜR JSON-BACKUP FREISCHALTEN          -->
+    <!-- ===================================================================== -->
+    <script>
+        (function() {
+            // Entfernt die strenge ".json"-Filterung, damit Android/iOS Backup-Dateien im Download-Ordner nicht mehr ausgrauen
+            document.querySelectorAll('input[type="file"]').forEach(input => {
+                if (input.accept && input.accept.includes('json')) {
+                    input.removeAttribute('accept');
+                }
+            });
+        })();
+    </script>
+
+
+    <!-- ===================================================================== -->
+    <!-- BAUSTEIN 65: BACKUP PER TEXTFELD EINFÜGEN (HANDY / DROPBOX FIX)       -->
+    <!-- ===================================================================== -->
+    <script>
+        (function() {
+            const backupBox = document.getElementById('box-klapp-backup');
+            if (!backupBox) return;
+
+            // Ergänzt ein Textfeld zum direkten Einfügen des JSON-Inhalts (umgeht blockierte Handy-Dateidialoge)
+            const textImportDiv = document.createElement('div');
+            textImportDiv.style.cssText = 'margin-top: 12px; padding-top: 10px; border-top: 1px dashed #cbd5e1;';
+            textImportDiv.innerHTML = `
+                <label style="font-size: 12px; font-weight: bold; display: block; margin-bottom: 4px;">
+                    📋 Handy-Alternative: Backup-Text aus Dropbox/Editor direkt einfügen
+                </label>
+                <textarea id="backup-text-input" rows="3" placeholder="Inhalt der .json-Datei hier einfügen..." style="width: 100%; box-sizing: border-box; font-size: 12px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 6px;"></textarea>
+                <button type="button" onclick="importiereBackupAusText()" style="width: 100%; padding: 8px; background: #2e6f56; color: white; border: none; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    ✅ Text-Backup einspielen
+                </button>
+            `;
+            backupBox.appendChild(textImportDiv);
+
+            window.importiereBackupAusText = function() {
+                const rohText = document.getElementById('backup-text-input')?.value.trim();
+                if (!rohText) return alert('Bitte zuerst den kopierten Text aus deiner .json-Datei einfügen!');
+
+                try {
+                    const geparst = JSON.parse(rohText);
+                    if (!geparst || typeof geparst !== 'object') throw new Error('Ungültiges Format');
+
+                    Object.assign(AppDaten, geparst);
+                    speichereDaten();
+                    document.getElementById('backup-text-input').value = '';
+                    alert('✅ Backup erfolgreich eingespielt! Die App wird jetzt aktualisiert.');
+                    location.reload();
+                } catch (err) {
+                    alert('⚠️ Der eingefügte Text ist kein vollständiges JSON-Backup:\n' + err.message);
+                }
+            };
+        })();
+    </script>
+
 
 </body>
 </html>
